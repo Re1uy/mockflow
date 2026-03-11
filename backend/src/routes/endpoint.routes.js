@@ -6,9 +6,9 @@ import validateObjectId from '../middleware/validateObjectId.js';
 const router = Router();
 
 router.use(auth);
-router.get('/:projectId/endpoints', validateObjectId('projectId'), list);
-router.post('/:projectId/endpoints', validateObjectId('projectId'), create);
-router.put('/:endpointId', validateObjectId('endpointId'), update);
-router.delete('/:endpointId', validateObjectId('endpointId'), remove);
+router.get('/projects/:projectId/endpoints', validateObjectId('projectId'), list);
+router.post('/projects/:projectId/endpoints', validateObjectId('projectId'), create);
+router.put('/endpoints/:endpointId', validateObjectId('endpointId'), update);
+router.delete('/endpoints/:endpointId', validateObjectId('endpointId'), remove);
 
 export default router;
