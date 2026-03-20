@@ -7,7 +7,7 @@ export default function Dashboard() {
   const [name, setName] = useState('');
   const [error, setError] = useState('');
 
-  const load = () => listProjects().then((d) => setProjects(d.projects));
+  const load = () => listProjects().then((d) => setProjects(d.projects)).catch((err) => setError(err.message));
 
   useEffect(() => { load(); }, []);
 
@@ -25,8 +25,7 @@ export default function Dashboard() {
 
   const handleDelete = async (id) => {
     if (!confirm('Delete this project and all its endpoints?')) return;
-    await deleteProject(id);
-    load();
+    try { await deleteProject(id); load(); } catch (err) { setError(err.message); }
   };
 
   return (
