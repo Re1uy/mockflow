@@ -8,7 +8,7 @@ export async function api(path, options = {}) {
   const res = await fetch(`${BASE}${path}`, { ...options, headers });
   const data = await res.json().catch(() => null);
 
-  if (res.status === 401) {
+  if (res.status === 401 && !path.startsWith('/api/auth/')) {
     localStorage.removeItem('token');
     window.location.href = '/login';
     throw new Error('Unauthorized');
