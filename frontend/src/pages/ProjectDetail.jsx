@@ -21,12 +21,16 @@ export default function ProjectDetail() {
   const [error, setError] = useState('');
 
   const load = useCallback(async () => {
-    const [p, e, l] = await Promise.all([
-      getProject(id), listEndpoints(id), getProjectLogs(id),
-    ]);
-    setProject(p.project);
-    setEndpoints(e.endpoints);
-    setLogs(l.logs);
+    try {
+      const [p, e, l] = await Promise.all([
+        getProject(id), listEndpoints(id), getProjectLogs(id),
+      ]);
+      setProject(p.project);
+      setEndpoints(e.endpoints);
+      setLogs(l.logs);
+    } catch (err) {
+      setError(err.message);
+    }
   }, [id]);
 
   useEffect(() => { load(); }, [load]);
@@ -76,11 +80,15 @@ export default function ProjectDetail() {
 
   const handleDelete = async (epId) => {
     if (!confirm('Delete this endpoint?')) return;
-    await deleteEndpoint(epId);
-    load();
+    try {
+      await deleteEndpoint(epId);
+      if (editingId === epId) resetForm();
+      load();
+    } catch (err) { setError(err.message); }
   };
 
-  if (!project) return <p className="text-gray-500">Loading...</p>;
+  if (!project && !error) return <p className="text-gray-500">Loading...</p>;
+  if (!project && error) return <p className="text-red-600">{error}</p>;
 
   const mockBase = `${BASE_URL}/mock/${project._id}`;
 
@@ -91,6 +99,7 @@ export default function ProjectDetail() {
         Base URL: <code className="bg-gray-100 px-2 py-0.5 rounded text-xs">{mockBase}</code>
       </p>
 
+      {/* Endpoint Form */}
       <form onSubmit={handleSubmit} className="bg-white border rounded-lg p-4 mb-6 space-y-3">
         <h2 className="font-semibold text-sm">{editingId ? 'Edit Endpoint' : 'Create Endpoint'}</h2>
         {error && <p className="text-sm text-red-600">{error}</p>}
@@ -130,6 +139,7 @@ export default function ProjectDetail() {
         </div>
       </form>
 
+      {/* Endpoints List */}
       <h2 className="font-semibold mb-3">Endpoints ({endpoints.length})</h2>
       {endpoints.length === 0 ? (
         <p className="text-sm text-gray-500 mb-6">No endpoints yet.</p>
@@ -157,6 +167,7 @@ export default function ProjectDetail() {
         </div>
       )}
 
+      {/* Request Logs */}
       <div className="flex items-center justify-between mb-3">
         <h2 className="font-semibold">Recent Logs</h2>
         <button onClick={load} className="text-xs text-blue-600 hover:underline">Refresh</button>
